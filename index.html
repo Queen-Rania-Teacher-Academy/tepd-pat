@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TEPD PAT Tool</title>
+<style>
+@font-face{font-family:"PAT Plex";font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@ibm/plex-sans-arabic@1.1.0/fonts/complete/woff/IBMPlexSansArabic-Regular.woff)}
+@font-face{font-family:"PAT Plex";font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@ibm/plex-sans-arabic@1.1.0/fonts/complete/woff/IBMPlexSansArabic-Bold.woff)}
+/* Colours are taken from the Academy's own cover: pale green, dot green, brick */
+:root{color-scheme:light;--green:rgb(215,225,175);--dot:#b8d07f;--brick:#a15a48;--brick-d:#7f4031;--ink:#2a211d;--mute:#665b54;--line:#d9d5c8;--tint:#f5f8e9;--err:#b3261e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.65 "PAT Plex","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,p,fieldset,legend{margin:0;padding:0;border:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--green)}
+header .in{max-width:1180px;margin:auto;padding:26px 24px 30px;display:grid;gap:22px}
+header img{width:min(290px,72vw);height:auto;display:block}
+h1{font-size:clamp(27px,4.4vw,42px);line-height:1.25;font-weight:700}
+header p{font-size:19px;color:var(--brick-d)}
+.dots{height:30px;background-color:var(--green);background-image:radial-gradient(circle,var(--dot) 4px,transparent 4.6px);background-size:15px 15px;background-position:center top}
+.draft{background:#fff4d6;border-bottom:1px solid #e6cf8e}
+.draft p{max-width:1180px;margin:auto;padding:12px 24px;font-size:15px}
+</style>
+<header>
+  <div class="in">
+    <img id="logo" alt="أكاديمية الملكة رانيا لتدريب المعلمين" width="650" height="180" src="data:image/png;base64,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">
+    <div><h1>أداة تقييم الأداء للدبلوم المهني في التعليم</h1><p dir="ltr" style="text-align:right">TEPD PAT Tool</p></div>
+  </div>
+  <div class="dots" aria-hidden="true"></div>
+</header>
+<div class="draft" id="draft"><p><b>جارٍ تحميل الأداة...</b> إذا بقيت هذه الرسالة ظاهرة، تأكد من الإنترنت وحدّث الصفحة.</p></div>
+
+<style>
+.wrap{max-width:1180px;margin:auto;padding:28px 24px 80px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;align-items:start}
+nav{position:sticky;top:20px;font-size:15px}
+nav a{display:flex;gap:10px;align-items:baseline;padding:8px 10px;color:inherit;text-decoration:none;border-radius:6px;min-height:40px}
+nav a:hover{background:var(--tint)}
+nav a i{font-style:normal;color:var(--mute);margin-inline-start:auto;font-size:13px;white-space:nowrap}
+nav a.ok i{color:#4d6b14;font-weight:700}
+#pips{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:2px 10px 8px}
+#pips a{justify-content:center;padding:0;min-height:30px;align-items:center;border:1px solid var(--line);font-size:13px}
+#pips a.ok{background:var(--dot);border-color:var(--dot);font-weight:700}
+section{padding-bottom:34px;margin-bottom:34px;border-bottom:2px solid var(--green)}
+section:last-of-type{border:0;margin:0;padding-bottom:10px}
+h2{font-size:25px;line-height:1.35;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f.wide{grid-column:1/-1}
+.f>label,legend{font-weight:700;font-size:15.5px}
+.req{color:var(--err)}
+input[type=text],input[type=email],input[type=date],select,textarea{width:100%;min-height:46px;padding:9px 13px;background:#fff;border:1.5px solid #a59d90;border-radius:6px}
+select{appearance:none;padding-inline-end:13px;padding-left:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23a15a48' stroke-width='2'/%3E%3C/svg%3E") no-repeat left 13px center}
+input[dir=ltr]{text-align:left}
+textarea{min-height:112px;resize:vertical;line-height:1.75}
+.bad input,.bad select,.bad textarea{border-color:var(--err)}
+.msg{color:var(--err);font-size:14px;font-weight:700}
+.link{align-self:flex-start;background:none;border:0;padding:6px 0;color:var(--brick-d);text-decoration:underline;cursor:pointer;font-size:14.5px;min-height:36px}
+.std{padding:24px 0 28px;border-top:1px solid var(--line)}
+.std:first-of-type{border-top:0;padding-top:4px}
+.std h3{font-size:20px;line-height:1.5}
+.ind{background:var(--tint);padding:12px 16px;margin:10px 0 18px;border-radius:6px;white-space:pre-wrap}
+fieldset{margin-top:18px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:9px}
+.opts label{display:flex;gap:10px;align-items:center;min-height:46px;padding:8px 14px;border:1.5px solid #a59d90;border-radius:6px;cursor:pointer;background:#fff}
+.opts label:hover{border-color:var(--brick)}
+.opts label:has(:checked){background:var(--green);border-color:var(--brick)}
+.opts input{width:19px;height:19px;flex:none;accent-color:var(--brick);margin:0}
+.lv label{min-width:150px}
+.needStage{color:var(--mute);margin-top:6px}
+#form[data-stage=""] .evs,#form[data-stage=PAT1] [data-p2],#form:not([data-stage=""]) .needStage{display:none}
+.bad .opts label{border-color:var(--err)}
+.fb{margin-top:22px;padding:18px;background:#fbf4f1;border-radius:8px;display:grid;gap:14px}
+.fb h4{margin:0;font-size:17px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);padding:22px 16px 60px}nav{display:none}header .in{padding:20px 16px 24px}.draft p{padding:12px 16px}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.lv label{flex:1}}
+</style>
+<style>.no{color:var(--err)}</style>
+<div class="wrap" id="formWrap">
+<nav aria-label="أقسام النموذج" id="nav"></nav>
+<form id="form" novalidate autocomplete="off">
+  <section id="s1"><h2>1. بيانات الدفعة</h2><div class="grid" id="g1"></div></section>
+  <section id="s2"><h2>2. بيانات المشرف الأكاديمي</h2><div class="grid" id="g2"></div></section>
+  <section id="s3"><h2>3. بيانات المعلم الطالب</h2><div class="grid" id="g3"></div></section>
+  <section id="s4"><h2>4. مرحلة التقييم</h2><div class="grid" id="g4"></div></section>
+  <section id="s5"><h2>5. معايير تقييم الأداء والأدلة والتغذية الراجعة</h2><div id="stds"></div></section>
+
+  <style>
+  .acts{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{min-height:50px;padding:10px 24px;border-radius:6px;border:1.5px solid var(--brick);background:#fff;color:var(--brick-d);font-weight:700;cursor:pointer}
+  .btn.main{background:var(--brick-d);border-color:var(--brick-d);color:#fff}
+  .btn.main:hover{background:#6b3427}.btn:disabled{opacity:.6;cursor:progress}
+  #out{margin-top:18px;padding:16px 18px;border-radius:6px;background:var(--tint)}
+  #out.fail{background:#fdeceb}
+  #out ul{margin:8px 0 0;padding-inline-start:22px}#out li a{color:var(--err)}
+  dialog{border:0;border-radius:10px;padding:26px;max-width:460px;width:calc(100% - 32px);color:inherit}
+  dialog::backdrop{background:rgba(42,33,29,.55)}
+  dialog h2{font-size:21px;margin-bottom:8px}
+  dialog label{display:flex;gap:10px;align-items:center;margin:16px 0 20px;cursor:pointer}
+  dialog input{width:19px;height:19px;flex:none;accent-color:var(--brick)}
+  </style>
+  <div id="end">
+    <div class="acts">
+      <button class="btn main" type="submit" id="go">إرسال التقييم وتنزيل PDF</button>
+      <button class="btn" type="button" id="new">بدء تقييم جديد</button>
+    </div>
+    <div id="out" role="status" aria-live="polite" tabindex="-1" hidden></div>
+  </div>
+</form>
+</div>
+<dialog id="dlg" aria-labelledby="dlgT">
+  <h2 id="dlgT">بدء تقييم جديد؟</h2>
+  <p>ستُمسح جميع البيانات المدخلة في النموذج، ولا يمكن استعادتها. تأكد من تنزيل التقرير أولًا.</p>
+  <label><input type="checkbox" id="keep"> الاحتفاظ ببيانات الدفعة والمشرف</label>
+  <div class="acts"><button class="btn main" type="button" id="yes">نعم، ابدأ تقييمًا جديدًا</button><button class="btn" type="button" id="cancel">إلغاء</button></div>
+</dialog>
+
+<dialog id="ask" aria-labelledby="askT"><form method="dialog"><h2 id="askT"></h2><p id="askP" style="margin-bottom:20px"></p><div class="acts"><button class="btn main" value="yes" id="askY"></button><button class="btn" value="">إلغاء</button></div></form></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js" integrity="sha384-2p6U+1mmqF10USehFeRiyG2ESG9FwIqN+jxULn5w9jjQIihSn9Pt13dVCn/Hawjn" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bidi-js@1.0.3/dist/bidi.min.js" integrity="sha384-wQtTdqzwTFhzi4xIX4wrLGvJHshKoK61RCcjZ4lwr/sZBggODJHSpl5bHBcUfeV2" crossorigin="anonymous"></script>
+
+<script>
+/* =====================================================================
+   OFFICIAL CONTENT AND OPTION LISTS. Edit only this block to change them.
+   Wording is copied from the original PAT form, spacing included.
+   ===================================================================== */
+/* Web app link of the Google Sheet that receives every assessment (ends in /exec) */
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbxtportw5rm63kLxd6DrlR0nVwm5gWlx3FgbGk3PFuVbdi_Uwf3eYbC1zWKJNvvcZmp/exec";
+const LISTS = {
+  project: ["تطوير","وزارة","وزارة / BTEC"],
+  cohort: ["مي الحويطات","محمد النجار","فراس أبو حردان","أسامة المنادي","العنود الزبن","إيناس شناعة"],
+  stage: ["التقييم الأول – PAT1","التقييم الثاني – PAT2"],
+  gender: ["ذكر","انثى"],
+  school: ["أكاديمي","مهني","شاملة"],
+  levels: ["مبتدئ 1","متمكن 2","خبير 3"]
+};
+/* Evidence options, the same for every standard. PAT2 shows both lists. */
+const EVIDENCE_BOTH=["بيداغوجيا التقييمات التكوينية والختامية في التعلم والتعليم M1","تقرير تقدم الطلبة","أداة التقييم المهني","تقرير الملاحظة الصفية","RAG سجل متابعة الطلبة","خطة الدعم"];
+const EVIDENCE_PAT2=["المقالات التأملية SEP 1, 2 الخبرة المدرسية M3 التكوينية والختامية","تقييمات مبحث التخصص (البحث الاستقصائي) - تكويني وختامي M2","ملف الإنجاز"];
+const EVIDENCE=[...EVIDENCE_BOTH,...EVIDENCE_PAT2];
+const FEEDBACK_HEAD="اكتب نقطتي قوة و ومجالا واحدا للتطوير أينما وردت";
+/* fb: position of the feedback section in the original form */
+const STANDARDS=[
+ {t:"معرفة المحتوى",i:"إظهار فهمًا للمفاهيم الأساسية في التخصص(المحتوى) ويمكنه إنشاء خبرات تعليمية ذات صلة و مغزى للطلبة"},
+ {t:"معرفة المحتوى التربوي",i:"اظهار فهمًا وتطبيقًا لمنهجيات  وطرق تدريس المحتوى (الموضوع) لإشراك المتعلمين",fb:"before-evidence"},
+ {t:"التخطيط للتعليم",i:"التخطيط بشكل فعال باستخدام معرفة المحتوى والمعرفة التربوية والمصادر لتعليم المتعلمين مراعيا اختلاف حاجاتهم وخلفياتهم"},
+ {t:"المعرفة بالمنهج",i:"إظهار فهمًا لمتطلبات المنهج والقدرة على تطوير المعرفة بالمنهج"},
+ {t:"التعلم والتعليم",i:"استخدام مجموعة متنوعة من الاستراتيجيات والأنشطة ومصادر وخبرات التعلم لتعزيز ودعم إنجازات المتعلمين ورفع مستوى التوقعات."},
+ {t:"التقييم",i:"فهم طرق التقييم التكويني والختامي واستخدامها لدعم تعلم الطلبة وتوجيه التخطيط والتدريس"},
+ {t:"بيئة التعلم",i:"إنشاء وإدارة بيئة التعلم الداعمة التي تشمل  جميع الطلبة",fb:"after-evidence"},
+ {t:"التمايز",i:"تمايز التعلم وفقًا لنمو المتعلمين واحتياجاتهم وقدراتهم لمساعدتهم على تلبية المعايير العالية"},
+ {t:"المعلمون كمهنيين محترفين",i:"التعاون والتواصل بشكل فعال ومهني وأخلاقي مع أصحاب المصلحة للنهوض بالمهنة وضمان نمو المتعلمين"},
+ {t:"التطور المهني",i:"اظهار الالتزام بالتطوير المهني مدى الحياة وقيادة ذلك بنشاط و تطوير المدرسة و المناهج الدراسية بناءً على ممارسات البحث التربوي"},
+ {t:"العدالة والشمولية في التعليم",i:"توظيف الفهم للتنوع والاختلافات ( بين الطلبة بما فيهم المجموعات العشر المعرضة للإقصاء) لبناء بيئة ورحلة تعليمية شاملة وعادلة تمكن كل المتعلمين من تحقيق معايير عالية",fb:"before-evidence"}
+];
+const FEEDBACK=[["a","نقطة القوة الأولى"],["b","نقطة القوة الثانية"],["c","مجال التطوير"]];
+const FIELDS=[
+ {id:"project",g:1,l:"الدفعة",list:"project"},
+ {id:"cohort",g:1,l:"قائد الدفعة",list:"cohort"},
+ {id:"supervisor",g:2,l:"المشرف/ة الأكاديمي"},
+ {id:"initials",g:2,l:"الأحرف الأولى من الاسم بالإنجليزية",sub:"Initials",ltr:1,kind:"in",hint:"الحرف الأول من الاسم ثم الحرف الأول من العائلة، مثل MA"},
+ {id:"ministryId",g:3,l:"الرقم الوزاري / الأكاديمي للمعلم الطالب",ltr:1,kind:"id"},
+ {id:"stName",g:3,l:"الاسم الرباعي للمعلم الطالب / المعلمة الطالبة"},
+ {id:"gender",g:3,l:"الجنس",list:"gender"},
+ {id:"directorate",g:3,l:"المديرية"},
+ {id:"school",g:3,l:"نوع المدرسة",list:"school"},
+ {id:"track",g:3,l:"مسار الدبلوم",fixed:"عام"},
+ {id:"date",g:3,l:"تاريخ التقييم",type:"date"},
+ {id:"stage",g:4,l:"مرحلة التقييم",list:"stage"}
+];
+</script>
+
+<script>
+/* ===================== PDF engine: shaping, bidi, wrapping, layout ===================== */
+const PDFReport=(()=>{
+  const {PDFDocument,PDFName,PDFHexString,PDFNumber,PDFOperator,rgb}=PDFLib;
+  const bidi=bidi_js();
+  let probe=null,fonts=null;
+  const load=()=>fonts??=Promise.all(["Regular","Bold"].map(async n=>{const a=await fetch("https://cdn.jsdelivr.net/npm/@ibm/plex-sans-arabic@1.1.0/fonts/complete/woff/IBMPlexSansArabic-"+n+".woff");if(!a.ok)throw Error("font");return new Uint8Array(await a.arrayBuffer())})).then(f=>{probe=fontkit.create(f[0]);return f}).catch(e=>{fonts=null;throw e});
+  // Tidy characters that have no visible form; keep everything the person can see
+  const clean=s=>String(s??"").normalize("NFC").replace(/\r\n?/g,"\n").replace(/[\t\u00a0\u2000-\u200a\u202f]/g," ").replace(/[\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff\ufe0e\ufe0f\u061c]/g,"");
+  // Characters the report font cannot draw (emoji and the like), so none vanish silently
+  function unsupported(s){
+    return [...new Set([...clean(s)].filter(c=>c!=="\n"&&!probe.hasGlyphForCodePoint(c.codePointAt(0))))];
+  }
+  // Arabic lines read right to left; lines with no Arabic at all keep left-to-right order
+  const embed=s=>bidi.getEmbeddingLevels(s,/[\u0590-\u08ff\ufb1d-\ufefc]/.test(s)?"rtl":"ltr");
+  function shaper(pdfFont){
+    const fk=pdfFont.embedder.font, k=1/fk.unitsPerEm, cache=new Map();
+    // One visual line -> positioned glyphs, in em units
+    function line(text,emb,start,end){
+      const levels=emb.levels,order=bidi.getReorderedIndices(text,emb,start,end-1).filter(i=>i>=start&&i<end);
+      const out=[];let x=0,p=0;
+      while(p<order.length){
+        const lv=levels[order[p]],step=lv&1?-1:1;let q=p+1;
+        while(q<order.length&&levels[order[q]]===lv&&order[q]===order[q-1]+step)q++;
+        let ids=order.slice(p,q);if(step<0)ids=ids.reverse();
+        let s="";for(const i of ids)s+=lv&1?(bidi.getMirroredCharacter(text[i])||text[i]):text[i];
+        const run=lv&1?fk.layout(s,undefined,"arab","ARA ","rtl"):fk.layout(s,undefined,"latn",undefined,"ltr");
+        run.glyphs.forEach((g,n)=>{const o=run.positions[n];out.push({g,x:x+o.xOffset*k,y:o.yOffset*k});x+=o.xAdvance*k});
+        p=q;
+      }
+      return {out,w:x};
+    }
+    function measure(s){
+      let w=cache.get(s);
+      if(w===undefined){w=line(s,embed(s),0,s.length).w;cache.set(s,w)}
+      return w;
+    }
+    function wrap(text,size,max){
+      const lines=[];max/=size;
+      for(const par of clean(text).split("\n")){
+        if(!par.trim()){lines.push({out:[],w:0});continue}
+        const levels=embed(par),toks=[...par.matchAll(/\s+|\S+/g)].map(m=>[m.index,m.index+m[0].length,/\s/.test(m[0][0])]);
+        let s=-1,e=0,w=0,gap=0;
+        const push=()=>{if(s>=0)lines.push(line(par,levels,s,e));s=-1;w=0;gap=0};
+        for(let [a,b,sp] of toks){
+          if(sp){if(s>=0)gap=measure(par.slice(a,b));continue}
+          let tw=measure(par.slice(a,b));
+          if(s>=0&&w+gap+tw>max)push();
+          while(tw>max){ // a single word wider than the column
+            let n=1;while(a+n<b&&measure(par.slice(a,a+n+1))<=max)n++;
+            s=a;e=a+n;push();a+=n;tw=measure(par.slice(a,b));
+          }
+          if(s<0)s=a;e=b;w+=gap+tw;gap=0;
+        }
+        push();
+      }
+      return lines;
+    }
+    return {wrap};
+  }
+  function drawLine(page,font,ln,x,y,size,color){
+    if(!ln.out.length)return;
+    const em=font.embedder,k=1/em.font.unitsPerEm,key=page.node.newFontDictionary(font.name,font.ref),n=v=>PDFNumber.of(+v.toFixed(3));
+    const op=(name,...a)=>PDFOperator.of(name,a),ops=[op("BT"),op("rg",n(color.red),n(color.green),n(color.blue)),op("Tf",key,n(size))];
+    let hex="",pen=0,py=0;
+    const flush=()=>{if(hex)ops.push(op("Tj",PDFHexString.of(hex)));hex=""};
+    ln.out.forEach((it,i)=>{
+      const id=em.subset.includeGlyph(it.g);em.glyphs[id-1]=it.g;em.glyphIdMap.set(it.g.id,id);
+      if(!i||Math.abs(it.x-pen)>.0004||Math.abs(it.y-py)>.0004){
+        flush();pen=it.x;py=it.y;ops.push(op("Tm",n(1),n(0),n(0),n(1),n(x+pen*size),n(y+py*size)));
+      }
+      hex+=id.toString(16).padStart(4,"0");pen+=it.g.advanceWidth*k;
+    });
+    flush();ops.push(op("ET"));em.glyphCache.invalidate();font.modified=true;page.pushOperators(...ops);
+  }
+
+  async function build(d,meta){
+    const [fr,fb]=await load(),doc=await PDFDocument.create();doc.registerFontkit(fontkit);
+    const R=await doc.embedFont(fr,{subset:true}),B=await doc.embedFont(fb,{subset:true});
+    const logo=await doc.embedPng(document.getElementById("logo").src);
+    const sr=shaper(R),sb=shaper(B);
+    const W=595.28,H=841.89,M=42,CW=W-2*M,BOT=52,RX=W-M;
+    const c=(r,g,b)=>rgb(r/255,g/255,b/255),green=c(215,225,175),dot=c(184,208,127),brick=c(127,64,49),ink=c(42,33,29),line=c(205,203,188),tint=c(245,248,233),pink=c(251,244,241),grey=c(90,80,74);
+    let page,y;
+    const wrap=(t,s,w,b)=>(b?sb:sr).wrap(t,s,w);
+    // y is the top of the text block; lines are right-aligned to rx
+    const put=(lines,rx,top,s,lh,b,col=ink)=>lines.forEach((l,i)=>drawLine(page,b?B:R,l,rx-l.w*s,top-lh*i-lh/2-s*.3,s,col));
+    const box=(x,top,w,h,col,border)=>page.drawRectangle({x,y:top-h,width:w,height:h,color:col,borderColor:border,borderWidth:border?.7:0});
+    function addPage(){
+      page=doc.addPage([W,H]);
+      if(doc.getPageCount()===1){
+        const h=136;box(0,H,W,h,green);
+        const lw=168,lh=lw*logo.height/logo.width;
+        page.drawImage(logo,{x:RX-lw+4,y:H-20-lh,width:lw,height:lh});
+        const dt=wrap(meta.today,9.5,200);drawLine(page,R,dt[0],M,H-36,9.5,ink);
+        put(wrap(meta.titleAr,19,CW,1),RX,H-72,19,28,1);
+        put(wrap(meta.titleEn,12,CW),RX,H-99,12,18,0,brick);
+        for(let x=5;x<W;x+=9.9)page.drawCircle({x,y:H-h+7,size:2.5,color:dot});
+        y=H-h-18;
+      }else{
+        const h=40;box(0,H,W,h,green);const lw=96,lh=lw*logo.height/logo.width;
+        page.drawImage(logo,{x:RX-lw+3,y:H-h/2-lh/2,width:lw,height:lh});
+        const t=wrap(meta.runner,9,CW-lw-20)[0];drawLine(page,R,t,M,H-h/2-3,9,ink);
+        y=H-h-20;
+      }
+    }
+    const room=h=>{if(y-h<BOT)addPage()};
+    addPage();
+
+    // ---- information tables ----
+    for(const [title,rows] of d.info){
+      const lab=212,val=CW-lab,rs=rows.map(([l,v])=>{const a=wrap(l,10,lab-18,1),b=wrap(v,10.5,val-18);return {a,b,h:Math.max(a.length,b.length)*16+7}});
+      room(24+(rs[0]?.h||0));
+      put(wrap(title,12.5,CW,1),RX,y,12.5,20,1,brick);y-=23;
+      for(const r of rs){room(r.h);
+        box(M,y,val,r.h,undefined,line);box(M+val,y,lab,r.h,tint,line);
+        put(r.a,RX-9,y-3.5,10,16,1);put(r.b,M+val-9,y-3.5,10.5,16);y-=r.h}
+      y-=11;
+    }
+
+    // ---- standards ----
+    function evidence(s){
+      const lab=112,rx=RX-lab,max=rx-M,rows=[];let cur=[],cw=0;
+      for(const e of s.evidence){const ls=wrap(e,9.5,max-18),w=Math.max(...ls.map(l=>l.w))*9.5+18,h=ls.length*15+6;
+        if(cur.length&&cw+w>max){rows.push(cur);cur=[];cw=0}cur.push({ls,w,h});cw+=w+6}
+      if(cur.length)rows.push(cur);
+      const h=rows.reduce((a,r)=>a+Math.max(...r.map(q=>q.h))+5,0);
+      return {h:h+8,draw(){put(wrap(s.evLabel,11,lab,1),RX,y-1,11,18,1);
+        for(const r of rows){let x=rx;for(const q of r){box(x-q.w,y,q.w,q.h,green);put(q.ls,x-9,y-3,9.5,15);x-=q.w+6}y-=Math.max(...r.map(q=>q.h))+5}y-=8}};
+    }
+    function table(s){
+      const iw=CW*.56,lw=CW-iw,a=wrap(s.indicator,10.5,iw-20,1),b=wrap(s.level,12,lw-20,1),h=Math.max(a.length*17,b.length*18)+14;
+      return {h:h+10,draw(){box(M+lw,y,iw,h,tint,line);box(M,y,lw,h,undefined,line);
+        put(a,RX-10,y-(h-a.length*17)/2,10.5,17,1);put(b,M+lw-10,y-(h-b.length*18)/2,12,18,1,brick);y-=h+10}};
+    }
+    function feedback(s){
+      const LH=17.5,pad=11;
+      const head=wrap(FEEDBACK_HEAD,11.5,CW,1);
+      room(24+22+LH*2+12);put(head,RX,y,11.5,20,1);y-=24;
+      for(const [label,text] of s.feedback){
+        const ls=wrap(text,10.5,CW-2*pad);
+        room(22+LH*Math.min(2,ls.length)+8);
+        box(M,y,CW,23,pink);put(wrap(label,10.5,CW-2*pad,1),RX-pad,y-3,10.5,18,1,brick);y-=23;
+        for(let i=0;i<ls.length;i++){ // long feedback continues on the next page
+          if(y-LH-7<BOT)addPage();
+          const last=i===ls.length-1;box(M,y+.3,CW,LH+(last?7.3:.6),pink);put([ls[i]],RX-pad,y,10.5,LH);y-=LH;
+        }
+        y-=13;
+      }
+      y-=3;
+    }
+    for(const s of d.standards){
+      const t=table(s),e=evidence(s),h=wrap(s.title,13,CW,1);
+      room(26+t.h+(s.fb==="before-evidence"?90:e.h));
+      put(h,RX,y,13,20,1);y-=26;t.draw();
+      if(s.fb==="before-evidence")feedback(s);
+      room(e.h);e.draw();
+      if(s.fb==="after-evidence")feedback(s);
+      y-=6;
+    }
+    const pages=doc.getPages();
+    pages.forEach((p,i)=>{page=p;const l=wrap(`${i+1} / ${pages.length}`,9.5,100)[0];
+      p.drawLine({start:{x:M,y:38},end:{x:RX,y:38},thickness:.6,color:line});drawLine(p,R,l,W/2-l.w*9.5/2,23,9.5,grey)});
+    doc.setTitle(meta.file.replace(/\.pdf$/,""),{showInWindowTitleBar:true});doc.setLanguage("ar");doc.setCreator("TEPD PAT Tool");doc.setProducer("TEPD PAT Tool");
+    return doc.save();
+  }
+  return {build,unsupported,clean,load};
+})();
+</script>
+
+<script>
+/* ===================== Form ===================== */
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),star=' <span class="req" aria-hidden="true">*</span>';
+
+/* ---- draw the form ---- */
+const control=f=>{
+  const at=`id="${f.id}" aria-required="true" aria-describedby="m-${f.id}"`,L=f.list&&LISTS[f.list];
+  if(f.fixed)return `<input type="text" id="${f.id}" value="${f.fixed}" readonly tabindex="-1" style="background:var(--tint);border-color:var(--line)">`;
+  if(L)return `<select ${at}><option value="">اختر...</option>${L.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`;
+  return `<input type="${f.type||"text"}" ${at}${f.ltr?' dir="ltr"':""}${f.kind==="in"?' maxlength="2" autocapitalize="characters" spellcheck="false"':""}>`;
+};
+for(let g=1;g<5;g++)$("g"+g).innerHTML=FIELDS.filter(f=>f.g===g).map(f=>`<div class="f" id="w-${f.id}"><label for="${f.id}">${f.l}${f.sub?` <span dir="ltr" style="font-weight:400;color:var(--mute)">${f.sub}</span>`:""}${star}</label>${control(f)}${f.hint?`<span style="font-size:14px;color:var(--mute)">${f.hint}</span>`:""}<span class="msg" id="m-${f.id}" hidden></span></div>`).join("");
+const fbHtml=n=>`<div class="fb"><h4>${FEEDBACK_HEAD}</h4>${FEEDBACK.map(([k,l])=>`<div class="f" id="w-fb${n}${k}"><label for="fb${n}${k}">${l}${star}</label><textarea id="fb${n}${k}" dir="auto" aria-required="true" aria-describedby="m-fb${n}${k}"></textarea><span class="msg" id="m-fb${n}${k}" hidden></span></div>`).join("")}</div>`;
+$("stds").innerHTML=STANDARDS.map((s,x)=>{const n=x+1;
+  const ev=`<fieldset id="w-ev${n}"><legend>دليل المعيار ${n}${star}</legend><p class="needStage">اختر مرحلة التقييم أولًا لتظهر خيارات الأدلة.</p><div class="opts evs">${EVIDENCE.map((e,j)=>`<label${j<EVIDENCE_BOTH.length?"":" data-p2"}><input type="checkbox" id="ev${n}-x${j}" value="${esc(e)}"><span>${esc(e)}</span></label>`).join("")}</div><span class="msg" id="m-ev${n}" hidden></span></fieldset>`;
+  return `<div class="std" id="std${n}"><h3>المعيار ${n}: ${s.t}</h3><p class="ind">${esc(s.i)}</p><fieldset id="w-lv${n}"><legend>مستوى الأداء${star}</legend><div class="opts lv">${LISTS.levels.map((l,j)=>`<label><input type="radio" name="lv${n}" id="lv${n}-${j}" value="${esc(l)}"><span>${esc(l)}</span></label>`).join("")}</div><span class="msg" id="m-lv${n}" hidden></span></fieldset>${s.fb==="before-evidence"?fbHtml(n)+ev:ev}${s.fb==="after-evidence"?fbHtml(n):""}</div>`}).join("");
+const SEC=["بيانات الدفعة","بيانات المشرف الأكاديمي","بيانات المعلم الطالب","مرحلة التقييم","معايير تقييم الأداء"];
+$("nav").innerHTML=SEC.map((t,i)=>`<a href="#s${i+1}" id="n${i+1}"><span>${i+1}. ${t}</span><i></i></a>${i===4?`<div id="pips">${STANDARDS.map((s,x)=>`<a href="#std${x+1}" id="p${x+1}" aria-label="المعيار ${x+1}">${x+1}</a>`).join("")}</div>`:""}`).join("");
+
+/* ---- read and check ---- */
+const val=i=>PDFReport.clean($(i).value).trim();
+const level=n=>document.querySelector(`input[name=lv${n}]:checked`)?.value||"";
+// Ticks outside the chosen stage's list are ignored, and come back if the stage is changed back
+const evid=n=>{const p=pat();return p?[...document.querySelectorAll(`#w-ev${n} input:checked`)].map(e=>e.value).filter(v=>p==="PAT2"||EVIDENCE_BOTH.includes(v)):[]};
+const pat=()=>(val("stage").match(/PAT[12]/)||[""])[0];
+const initials=()=>val("initials").toUpperCase();
+const fileName=()=>`${val("ministryId")}_${pat()}_${initials()}.pdf`;
+function check(id,glyphs){ // returns an Arabic message, or "" when fine
+  let m;
+  if(m=id.match(/^lv(\d+)$/))return level(m[1])?"":"اختر مستوى الأداء لهذا المعيار.";
+  if(m=id.match(/^ev(\d+)$/))return evid(m[1]).length?"":!pat()?"اختر مرحلة التقييم أولًا، ثم حدد الأدلة.":"اختر دليلًا واحدًا على الأقل لهذا المعيار.";
+  const v=val(id),f=FIELDS.find(q=>q.id===id);
+  if(!v)return f?.type==="date"?"اختر تاريخ التقييم.":f?.list?`اختر قيمة من قائمة «${f.l}».`:"هذا الحقل مطلوب.";
+  if(f?.kind==="in"&&!/^[A-Za-z]{2}$/.test(v))return "اكتب حرفين بالإنجليزية فقط، مثل MA.";
+  if(f?.kind==="id"&&!/^[A-Za-z0-9-]+$/.test(v))return "يُقبل في الرقم الوزاري الأرقام والأحرف الإنجليزية والشرطة (-) فقط، دون مسافات.";
+  if(glyphs){const u=PDFReport.unsupported(v);if(u.length)return `يتضمن النص رموزًا لا يمكن طباعتها في التقرير، يرجى حذفها: ${u.join(" ")}`}
+  return "";
+}
+const KEYS=[...FIELDS.map(f=>[f.id,f.l,f.g])];
+STANDARDS.forEach((s,x)=>{const n=x+1,t=`المعيار ${n}: `,ev=["ev"+n,t+"الدليل",5],fb=s.fb?FEEDBACK.map(([k,l])=>["fb"+n+k,t+l,5]):[];KEYS.push(["lv"+n,t+"مستوى الأداء",5],...(s.fb==="before-evidence"?[...fb,ev]:[ev,...fb]))});
+const stdOf=id=>+(id.match(/^(?:lv|ev|fb)(\d+)/)||[])[1]||0;
+function mark(id,msg){const w=$("w-"+id),m=$("m-"+id);w.classList.toggle("bad",!!msg);m.textContent=msg;m.hidden=!msg;
+  w.querySelectorAll("input,select,textarea").forEach(e=>msg?e.setAttribute("aria-invalid","true"):e.removeAttribute("aria-invalid"))}
+function refresh(){
+  $("form").dataset.stage=pat();
+  const ok=new Map(KEYS.map(([id])=>[id,!check(id)]));
+  for(let g=1;g<6;g++){const k=KEYS.filter(q=>q[2]===g),d=k.filter(q=>ok.get(q[0])).length;$("n"+g).classList.toggle("ok",d===k.length);$("n"+g).lastChild.textContent=d===k.length?"مكتمل":`${d} من ${k.length}`}
+  STANDARDS.forEach((s,x)=>$("p"+(x+1)).classList.toggle("ok",KEYS.every(([id])=>stdOf(id)!==x+1||ok.get(id))));
+}
+
+/* ---- remember unsent work in this tab only (cleared when the tab closes) ---- */
+const STORE="pat-draft-v1",els=()=>[...$("form").querySelectorAll("input,select,textarea")];
+const snap=()=>Object.fromEntries(els().map(e=>[e.id,/checkbox|radio/.test(e.type)?e.checked:e.value]).filter(([,v])=>v));
+const fill=o=>{els().forEach(e=>{const v=o?.[e.id];if(/checkbox|radio/.test(e.type))e.checked=!!v;else if(!e.readOnly)e.value=v??""});refresh()};
+const save=()=>{try{sessionStorage.setItem(STORE,JSON.stringify(snap()))}catch{}};
+$("form").addEventListener("input",ev=>{
+  const e=ev.target;
+  if(e.id==="ministryId"){const v=e.value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));if(v!==e.value)e.value=v}
+  if(e.id==="initials"){const v=e.value.toUpperCase();if(v!==e.value)e.value=v}
+  const id=(e.name||e.id).replace(/-x?\d+$/,"");
+  if($("w-"+id)?.classList.contains("bad"))mark(id,check(id));
+  refresh();save();
+});
+let start={};try{start=JSON.parse(sessionStorage.getItem(STORE)||"{}")}catch{}
+fill(start);
+
+/* ---- PDF and download ---- */
+const enDate=d=>d.toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+let last=null;
+function report(){
+  const [Y,Mo,D]=val("date").split("-").map(Number),v=id=>id==="date"?enDate(new Date(Y,Mo-1,D)):val(id);
+  return [{
+    info:SEC.slice(0,4).map((t,i)=>[t,FIELDS.filter(f=>f.g===i+1).map(f=>[f.l,v(f.id)])]),
+    standards:STANDARDS.map((s,x)=>{const n=x+1;return {title:`المعيار ${n}: ${s.t}`,indicator:s.i,level:level(n),evLabel:`دليل المعيار ${n}`,evidence:evid(n),fb:s.fb,feedback:s.fb?FEEDBACK.map(([k,l])=>[l,val(`fb${n}${k}`)]):[]}})
+  },{file:fileName(),today:enDate(new Date()),titleAr:"أداة تقييم الأداء للدبلوم المهني في التعليم",titleEn:"TEPD PAT Tool",runner:fileName().replace(/\.pdf$/,"")}];
+}
+async function deliver(f=last){
+  const a=document.createElement("a");a.href=URL.createObjectURL(f.blob);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+const savedNote=()=>last.saved==="ok"?"<b>حُفظت البيانات في قاعدة البيانات.</b><br>":`<b class="no">لم تُحفظ البيانات في قاعدة البيانات.</b> ${"تأكد من اتصال الإنترنت ثم اضغط زر الإرسال مرة أخرى."}<br>`;
+function show(html,fail){const o=$("out");o.className=fail?"fail":"";o.innerHTML=html;o.hidden=false}
+function dlFail(){show(savedNote()+'<b>أُنشئ التقرير، لكن التنزيل لم يكتمل.</b><div class="acts" style="margin-top:12px"><button class="btn" type="button" id="again">إعادة التنزيل</button></div>',true);$("again").onclick=again}
+function done(){
+  show(savedNote()+`<b>تم إنشاء التقرير وبدأ تنزيله:</b> <bdi dir="ltr">${esc(last.name)}</bdi><br>بياناتك ما زالت في النموذج.<div class="acts" style="margin-top:12px"><button class="btn" type="button" id="again">تنزيل مرة أخرى</button></div>`,last.saved!=="ok");
+  $("again").onclick=again;
+}
+const again=()=>deliver().then(done,dlFail);
+$("form").addEventListener("submit",async ev=>{
+  ev.preventDefault();
+  try{await PDFReport.load()}catch{show("تعذر تحميل خطوط التقرير. تأكد من الإنترنت ثم أعد الإرسال.",true);return}
+  const bad=KEYS.map(([id,l])=>[id,l,check(id,true)]).filter(q=>q[2]);
+  KEYS.forEach(([id])=>mark(id,bad.find(q=>q[0]===id)?.[2]||""));
+  if(bad.length){
+    show(`<b>لم يُنشأ التقرير. يرجى استكمال ${bad.length===1?"البند الآتي":`البنود الآتية (${bad.length})`}:</b><ul>${bad.map(q=>`<li><a href="#w-${q[0]}">${esc(q[1])}</a>: ${esc(q[2])}</li>`).join("")}</ul>`,true);
+    $("out").focus({preventScroll:true});$("out").scrollIntoView({block:"nearest"});return;
+  }
+  const b=$("go");b.disabled=true;show("جارٍ إنشاء التقرير...");
+  await new Promise(r=>setTimeout(r,30));
+  try{const [d,m]=report();last={name:m.file,blob:new Blob([await PDFReport.build(d,m)],{type:"application/pdf"})}}
+  catch(e){console.error(e);show("تعذر إنشاء التقرير. بياناتك محفوظة في النموذج، حاول مرة أخرى.",true);b.disabled=false;return}
+  show("جارٍ حفظ البيانات...");
+  last.saved=await store(record());
+  if(last.saved==="cancel"){show("لم يُحفظ التقييم. تأكد من الرقم الوزاري ومرحلة التقييم ثم أعد الإرسال.",true);b.disabled=false;return}
+  try{await deliver();done()}catch(e){dlFail(e)}
+  b.disabled=false;
+});
+$("out").addEventListener("click",e=>{const a=e.target.closest("a[href^='#w-']");if(!a)return;e.preventDefault();const w=$(a.getAttribute("href").slice(1));w.scrollIntoView({block:"center"});w.querySelector("input,select,textarea")?.focus({preventScroll:true})});
+
+/* ---- saving to the Google Sheet ---- */
+const record=()=>({v:1,...Object.fromEntries(FIELDS.map(f=>[f.id,val(f.id)])),stage:pat(),
+  levels:STANDARDS.map((s,x)=>level(x+1)),evidence:STANDARDS.map((s,x)=>evid(x+1)),
+  feedback:Object.fromEntries(STANDARDS.flatMap((s,x)=>s.fb?[[`s${x+1}`,Object.fromEntries(FEEDBACK.map(([k])=>[k,val(`fb${x+1}${k}`)]))]]:[])),savedAt:new Date().toISOString()});
+function ask(title,text,yes){return new Promise(res=>{$("askT").textContent=title;$("askP").textContent=text;$("askY").textContent=yes;const d=$("ask");d.returnValue="";d.onclose=()=>res(d.returnValue==="yes");d.showModal()})}
+async function toSheet(rec,replace){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
+  try{
+    // text/plain keeps this a simple request, which Apps Script accepts from any page
+    const a=await fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...rec,replace:!!replace}),signal:c.signal});
+    const o=await a.json();if(o.status==="error")throw Error(o.message);return o.status;
+  }finally{clearTimeout(t)}
+}
+async function store(rec){
+  try{
+    let q=await toSheet(rec);
+    if(q==="exists"){
+      if(!await ask("يوجد تقييم محفوظ بهذا الرقم",`الرقم ${rec.ministryId} ومرحلة ${rec.stage} محفوظان باسم طالب أو مشرف مختلف. تأكد من الرقم والمرحلة. هل تريد استبدال التقييم المحفوظ بهذا التقييم؟`,"نعم، استبدله"))return "cancel";
+      q=await toSheet(rec,true);
+    }
+    return q==="ok"?"ok":"error";
+  }catch(e){console.error(e);return "error"}
+}
+/* In-page links scroll by script */
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(a&&!e.defaultPrevented){e.preventDefault();$(a.getAttribute("href").slice(1))?.scrollIntoView()}});
+PDFReport.load().then(()=>$("draft").hidden=true,()=>{});
+
+/* ---- new assessment ---- */
+$("new").onclick=()=>{$("keep").checked=false;$("dlg").showModal()};
+$("cancel").onclick=()=>$("dlg").close();
+$("yes").onclick=()=>{
+  const o=snap(),kept={};if($("keep").checked)FIELDS.filter(f=>f.g<3).forEach(f=>kept[f.id]=o[f.id]);
+  fill(kept);KEYS.forEach(([id])=>mark(id,""));$("out").hidden=true;last=null;save();$("dlg").close();scrollTo({top:0});
+};
+}
+</script>
+</body>
+</html>
